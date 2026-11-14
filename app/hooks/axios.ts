@@ -8,9 +8,9 @@ import axios, {
 import { getSession, signOut } from "next-auth/react";
 
 // API BASE URL
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://188.166.161.13:8065";
+// const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ||"http://188.166.161.13:8065";
+// const API_BASE_URL = process.env.NEXT_PUBLIC_API_SAAS_URL ||"http://188.166.161.13:8074";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_SAAS_PROD_URL ||"https://api.sterlingtechonline.com";
 
 // Axios instance
 const axiosInstance = axios.create({
