@@ -21,7 +21,7 @@ export default async function CustomerDashboard() {
   return (
     <div className="space-y-6">
       {/* Page Heading */}
-      <div>
+      {/* <div>
         <h1 className="text-2xl font-bold text-gray-900">
           Dashboard
         </h1>
@@ -33,7 +33,7 @@ export default async function CustomerDashboard() {
           </span>{" "}
           Here's your account overview.
         </p>
-      </div>
+      </div> */}
 
       {/* Dashboard */}
       <div>

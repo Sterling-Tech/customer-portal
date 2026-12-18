@@ -47,7 +47,7 @@ export default function CustomerTopbar({
   };
 
   return (
-    <header className="fixed left-0 right-0 top-0 z-30 flex h-20 items-center justify-between bg-blue-800 px-4 text-white shadow-md lg:left-[260px] lg:px-8">
+    <header className="fixed left-0 right-0 top-0 z-30 flex h-20 items-center justify-between bg-gradient-to-r from-[#142653] via-[#1D3C80] to-[#293B78] px-4 text-white shadow-md lg:left-[260px] lg:px-8">
       {/* LEFT SECTION */}
       <div className="flex items-center gap-4">
         <button

@@ -276,8 +276,9 @@ export default function AccountDetails() {
 
         {/* ================= ACCOUNT CARD ================= */}
 
-        <section className="relative overflow-hidden rounded-2xl bg-gray-900 p-5 text-white shadow-sm">
-
+        {/* <section className="relative overflow-hidden rounded-2xl bg-gray-900 p-5 text-white shadow-sm"> */}
+<section className="relative overflow-hidden rounded-[22px] bg-gradient-to-r from-[#142653] via-[#1D3C80] to-[#293B78] p-6 text-white shadow-sm sm:p-8">
+        <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full bg-blue-400/20 blur-3xl" />
           <div className="mb-1 flex items-start justify-between">
             <p className="text-sm text-gray-400">
               Account holder
@@ -400,7 +401,7 @@ export default function AccountDetails() {
           <button
             type="button"
             onClick={() => router.push("/customer/bills/buypower")}
-            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-blue-600 py-3.5 font-medium text-white shadow-sm transition hover:bg-blue-700"
+            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#142653] via-[#1D3C80] to-[#293B78] py-3.5 font-medium text-white shadow-sm transition hover:bg-blue-700"
           >
             <Bolt fontSize="small" />
             Buy power

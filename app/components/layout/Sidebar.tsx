@@ -97,7 +97,7 @@ export default function CustomerSidebar({ open, onClose }: CustomerSidebarProps)
             onClick={onClose}
             className="flex items-center gap-3"
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-800 text-lg font-bold text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-r from-[#142653] via-[#1D3C80] to-[#293B78] text-lg font-bold text-white">
               QC
             </div>
 
@@ -133,7 +133,7 @@ export default function CustomerSidebar({ open, onClose }: CustomerSidebarProps)
                   text-sm font-medium transition-colors
                   ${
                     isActive
-                      ? "bg-blue-800 text-white"
+                      ? "bg-gradient-to-r from-[#142653] via-[#1D3C80] to-[#293B78] text-white"
                       : "text-gray-700 hover:bg-blue-50 hover:text-blue-800"
                   }
                 `}
