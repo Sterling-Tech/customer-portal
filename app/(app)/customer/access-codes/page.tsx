@@ -32,6 +32,7 @@ import {
   type AccessCodePayload,
   type AccessCodeResponse,
 } from "@/app/services/accessCode";
+import { getAccountDetails, AccountResponse } from "@/app/services/accountService";
 
 export default function VisitorAccessCodes() {
   const [accessCodes, setAccessCodes] = useState<
@@ -52,9 +53,12 @@ export default function VisitorAccessCodes() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const [copiedCode, setCopiedCode] = useState<string | null>(
-    null
-  );
+  const [copiedCode, setCopiedCode] = useState<{
+    code: string;
+    name: string;
+    phone: string;
+  } | null>(null);
+  const [accountDetails, setAccountDetails] = useState<AccountResponse | null>(null);
 
   const [revokeTarget, setRevokeTarget] =
     useState<AccessCodeResponse | null>(null);
@@ -65,56 +69,28 @@ export default function VisitorAccessCodes() {
   // LOAD ACCESS CODES
   // =========================================================
 
-  // const loadAccessCodes = async (
-  //   showRefreshLoader = false
-  // ) => {
-  //   try {
-  //     setError("");
-
-  //     if (showRefreshLoader) {
-  //       setRefreshing(true);
-  //     } else {
-  //       setLoading(true);
-  //     }
-
-  //     const response = await getAccessCodes();
-
-  //     setAccessCodes(response || []);
-  //   } catch (err) {
-  //     console.error("Failed to load access codes:", err);
-
-  //     setError(
-  //       err instanceof Error
-  //         ? err.message
-  //         : "Unable to load visitor access codes."
-  //     );
-  //   } finally {
-  //     setLoading(false);
-  //     setRefreshing(false);
-  //   }
-  // };
   const loadAccessCodes = async () => {
-  try {
-    setLoading(true);
-    setError("");
+    try {
+      setLoading(true);
+      setError("");
 
-    const response = await getAccessCodes();
+      const response = await getAccessCodes();
 
-    setAccessCodes(response);
-  } catch (error: any) {
-    console.error("Failed to load access codes:", error);
+      setAccessCodes(response);
+    } catch (error: any) {
+      console.error("Failed to load access codes:", error);
 
-    setAccessCodes([]);
+      setAccessCodes([]);
 
-    setError(
-      error?.response?.data?.detail ||
+      setError(
+        error?.response?.data?.detail ||
         error?.message ||
         "Failed to load access codes."
-    );
-  } finally {
-    setLoading(false);
-  }
-};
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     loadAccessCodes();
@@ -187,21 +163,93 @@ export default function VisitorAccessCodes() {
     }
   };
 
+  const fetchAccountDetails = async () => {
+    try {
+      const response = await getAccountDetails();
+      setAccountDetails(response);
+    } catch (error) {
+      console.error("Failed to fetch customer details:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchAccountDetails();
+  }, []);
   // =========================================================
   // COPY CODE
   // =========================================================
 
-  const handleCopyCode = async (code: string) => {
+  // const handleCopyCode = async (code: string, visitorName: string, visitorPhone: string) => {
+  //   try {
+  //     await navigator.clipboard.writeText(JSON.stringify({ code, name: visitorName, phone: visitorPhone }));
+
+  //     setCopiedCode({ code, name: visitorName, phone: visitorPhone });
+
+  //     setTimeout(() => {
+  //       setCopiedCode(null);
+  //     }, 2000);
+  //   } catch (err) {
+  //     console.error("Failed to copy code:", err);
+  //   }
+  // };
+  const handleCopyVisitorPass = async (item: AccessCodeResponse) => {
+    if (!accountDetails) {
+      setError("Customer details are not available. Please refresh and try again.");
+      return;
+    }
+
     try {
-      await navigator.clipboard.writeText(code);
+      const visitorPass = `
+STERLING ESTATE
+VISITOR ACCESS PASS
+================================
 
-      setCopiedCode(code);
+VISITOR INFORMATION
+--------------------------------
+Access Code: ${item.code}
+Visitor Name: ${item.visitor_name}
+Visitor Phone: ${item.visitor_phone}
 
-      setTimeout(() => {
-        setCopiedCode(null);
-      }, 2000);
-    } catch (err) {
-      console.error("Failed to copy code:", err);
+ACCESS CODE DETAILS
+--------------------------------
+Generated: ${formatDate(item.created_at)}
+Expires: ${formatDate(item.expires_at)}
+Status: ${item.status.toUpperCase()}
+
+RESIDENT INFORMATION
+--------------------------------
+Resident Name: ${accountDetails.personal.name}
+Resident Phone: ${accountDetails.personal.phone_number}
+Account Number: ${accountDetails.personal.account_number}
+
+RESIDENT LOCATION
+--------------------------------
+Address: ${accountDetails.location.address}
+District: ${accountDetails.location.district}
+Feeder: ${accountDetails.location.feeder}
+Transformer: ${accountDetails.location.transformer}
+Service Center: ${accountDetails.location.service_center}
+
+================================
+Please direct the visitor to the resident's address above.
+
+This pass is intended for estate security verification.
+    `.trim();
+
+      await navigator.clipboard.writeText(visitorPass);
+
+      setCopiedCode({
+        code: item.code,
+        name: item.visitor_name,
+        phone: item.visitor_phone,
+      });
+
+      setSuccess("Visitor pass copied successfully.");
+
+      setTimeout(() => setCopiedCode(null), 2000);
+    } catch (error) {
+      console.error("Failed to copy visitor pass:", error);
+      setError("Unable to copy visitor details. Please try again.");
     }
   };
 
@@ -280,7 +328,7 @@ export default function VisitorAccessCodes() {
     if (
       item.expires_at &&
       new Date(item.expires_at).getTime() <
-        Date.now()
+      Date.now()
     ) {
       return "expired";
     }
@@ -375,9 +423,9 @@ export default function VisitorAccessCodes() {
                   fontSize: 18,
                   ...(refreshing
                     ? {
-                        animation:
-                          "spin 1s linear infinite",
-                      }
+                      animation:
+                        "spin 1s linear infinite",
+                    }
                     : {}),
                 }}
               />
@@ -576,16 +624,16 @@ export default function VisitorAccessCodes() {
                           {item.code}
                         </span>
 
-                        <button
+                        {/* <button
                           type="button"
                           onClick={() =>
-                            handleCopyCode(item.code)
+                            handleCopyCode(item.code, item.visitor_name, item.visitor_phone)
                           }
                           disabled={status !== "active"}
                           className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition hover:bg-white hover:text-[#6175f5] disabled:cursor-not-allowed disabled:opacity-40"
                           title="Copy access code"
                         >
-                          {copiedCode === item.code ? (
+                          {copiedCode?.code === item.code && copiedCode?.name === item.visitor_name && copiedCode?.phone === item.visitor_phone ? (
                             <CheckCircleOutlined
                               sx={{
                                 fontSize: 17,
@@ -597,7 +645,32 @@ export default function VisitorAccessCodes() {
                               sx={{ fontSize: 17 }}
                             />
                           )}
-                        </button>
+                        </button> */}
+                        <Button
+  variant="outlined"
+  size="small"
+  startIcon={
+    copiedCode?.code === item.code &&
+    copiedCode?.name === item.visitor_name ? (
+      <CheckCircleOutlined />
+    ) : (
+      <ContentCopy />
+    )
+  }
+  onClick={() => handleCopyVisitorPass(item)}
+  disabled={status !== "active" || !accountDetails}
+  //className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition hover:bg-white hover:text-[#6175f5] disabled:cursor-not-allowed disabled:opacity-40"
+  
+  // disabled={
+    
+  //   getAccessCodeStatus(item) !== "active" || !accountDetails
+  // }
+>
+  {copiedCode?.code === item.code &&
+  copiedCode?.name === item.visitor_name
+    ? "Copied"
+    : "Copy Visitor Pass"}
+</Button>
 
                       </div>
 

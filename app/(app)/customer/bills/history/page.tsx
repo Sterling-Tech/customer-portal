@@ -337,7 +337,7 @@ export default function Bills({ initialData = null }: BillsProps) {
   };
 
   const hasDue = Number(summary.current_due) > 0;
-  const hasArrears = Number(summary.standing_arrears) > 0;
+  const hasArrears = Number(summary.standing_arrears) >= 0;
 
   return (
     <section className="w-full space-y-5">

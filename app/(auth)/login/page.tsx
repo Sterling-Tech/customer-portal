@@ -399,7 +399,7 @@ export default function CustomerLogin() {
             </button>
 
             {/* Guest payment */}
-            <button
+            {/* <button
               type="button"
               onClick={() => router.push("/pay-bill")}
               className="mt-3 flex w-full items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 text-left transition hover:border-emerald-200 hover:bg-emerald-50/40"
@@ -418,7 +418,7 @@ export default function CustomerLogin() {
               </div>
 
               <ArrowForwardRounded sx={{ fontSize: 19 }} className="text-gray-400" />
-            </button>
+            </button> */}
 
             {/* Signup */}
             <p className="mt-8 text-center text-sm text-gray-500">
